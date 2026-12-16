@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Enzyon Finance Intelligence — retorno da autorização</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#F3F6FA;color:#142237}
+  .box{max-width:620px;margin:48px auto;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(10,30,80,.12);overflow:hidden}
+  .top{background:linear-gradient(135deg,#0b2a5c,#0057D9);color:#fff;padding:22px 26px}
+  .top b{color:#FFB15C;letter-spacing:.14em;font-size:12px}
+  .top h1{margin:6px 0 0;font-size:21px}
+  .in{padding:22px 26px}
+  .ok{color:#12804a;font-weight:700}.err{color:#d92d20;font-weight:700}
+  textarea{width:100%;box-sizing:border-box;height:92px;font:13px Consolas,monospace;border:1px solid #e1e7ef;border-radius:8px;padding:10px;resize:none}
+  button{background:#FF8500;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer}
+  small{color:#66748a;display:block;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top"><b>ENZYON FINANCE INTELLIGENCE</b><h1>Retorno da autorização do Mercado Livre</h1></div>
+  <div class="in" id="out"><p>Carregando…</p></div>
+</div>
+<script>
+(function () {
+  // Página estática: não envia nada a nenhum servidor, não usa cookies nem rastreamento.
+  var p = new URLSearchParams(location.search), out = document.getElementById('out');
+  var code = p.get('code'), state = p.get('state'), error = p.get('error');
+  var full = location.origin + location.pathname + location.search;
+  // remove o código da barra de endereço e do histórico do navegador
+  if (location.search) history.replaceState(null, '', location.pathname);
+  if (error) {
+    out.innerHTML = '<p class="err">A autorização não foi concluída.</p><p></p><small>Volte ao Finance Intelligence e tente novamente.</small>';
+    out.querySelector('p:nth-child(2)').textContent = 'Motivo informado: ' + error;
+    return;
+  }
+  if (!code || !state) {
+    out.innerHTML = '<p>Esta página só é usada no retorno da autorização do Mercado Livre para o sistema interno da Enzyon.</p>';
+    return;
+  }
+  out.innerHTML = '<p class="ok">Autorização recebida.</p>' +
+    '<p>Copie o endereço abaixo e cole no Finance Intelligence, na tela de conexão do Mercado Livre:</p>' +
+    '<textarea id="u" readonly></textarea><p><button id="c">Copiar</button> <span id="s"></span></p>' +
+    '<small>O código vale por pouco tempo e só uma vez. Sozinho, ele não dá acesso a nada: a troca por tokens é feita no seu computador, com chaves que não saem dele. Feche esta aba após colar.</small>';
+  var t = document.getElementById('u'); t.value = full;
+  document.getElementById('c').onclick = function () {
+    t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(full) : Promise.reject()).then(function () {
+      document.getElementById('s').textContent = 'Copiado.';
+    }, function () { document.execCommand('copy'); document.getElementById('s').textContent = 'Copiado.'; });
+  };
+})();
+</script>
+</body>
+</html>
